@@ -1,0 +1,137 @@
+<div class="detail-container">
+  <div class="loading" *ngIf="loading()">
+    <p>Loading project...</p>
+  </div>
+
+  <div class="error-message" *ngIf="error()">
+    {{ error() }}
+  </div>
+
+  <ng-container *ngIf="!loading() && project()">
+    <div class="detail-header">
+      <a routerLink="/projects" class="btn btn-secondary">&larr; Back</a>
+      <div class="header-actions">
+        <a [routerLink]="['/projects', project()!.id, 'edit']" class="btn btn-warning">Edit Project</a>
+      </div>
+    </div>
+
+    <div class="project-info card">
+      <h1>{{ project()!.name }}</h1>
+      <p class="description" *ngIf="project()!.description">{{ project()!.description }}</p>
+      <p class="meta" *ngIf="!project()!.description" class="text-muted">No description</p>
+    </div>
+
+      <div class="categories-section card">
+          <div class="section-header">
+              <h2>Categories</h2>
+              <button *ngIf="!showCategoryForm()" class="btn btn-primary" (click)="showCategoryForm.set(true)">Add Category</button>
+          </div>
+
+          <div *ngIf="showCategoryForm()" class="category-form">
+              <form [formGroup]="categoryForm" (ngSubmit)="onCreateCategory()">
+                  <div class="form-row">
+                      <div class="form-group">
+                          <label>Name</label>
+                          <input type="text" formControlName="name" class="form-control" placeholder="Category name" />
+                      </div>
+                      <div class="form-group">
+                          <label>Color</label>
+                          <input type="color" formControlName="color" class="form-control form-control-color" />
+                      </div>
+                  </div>
+                  <div class="error-alert" *ngIf="categoryError()">{{ categoryError() }}</div>
+                  <div class="form-actions">
+                      <button type="submit" class="btn btn-primary" [disabled]="categorySubmitting()">
+                          {{ categorySubmitting() ? 'Adding...' : 'Add Category' }}
+                      </button>
+                      <button type="button" class="btn btn-secondary" (click)="showCategoryForm.set(false)">Cancel</button>
+                  </div>
+              </form>
+          </div>
+
+          <div *ngIf="categories().length === 0" class="empty-state">
+              <p>No categories defined. Add categories to organize your expenses.</p>
+          </div>
+
+          <div *ngIf="categories().length > 0" class="categories-list">
+              <div *ngFor="let cat of categories()" class="category-item">
+                  <span class="category-color" [style.background]="cat.color || '#ccc'"></span>
+                  <span class="category-name">{{ cat.name }}</span>
+                  <button class="btn btn-small btn-danger" (click)="onDeleteCategory(cat.id)">Delete</button>
+              </div>
+          </div>
+      </div>
+
+    <div class="expenses-section card">
+      <div class="section-header">
+        <h2>Expenses</h2>
+        <button *ngIf="!showExpenseForm()" class="btn btn-primary" (click)="showExpenseForm.set(true)">Add Expense</button>
+      </div>
+
+      <div *ngIf="showExpenseForm()" class="expense-form">
+        <form [formGroup]="expenseForm" (ngSubmit)="onCreateExpense()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" formControlName="description" class="form-control" placeholder="Expense description" />
+            </div>
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" step="0.01" formControlName="amount" class="form-control" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category</label>
+              <select formControlName="categoryId" class="form-control">
+                <option value="">-- Select Category --</option>
+                <option *ngFor="let cat of categories()" [value]="cat.id">{{ cat.name }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" formControlName="date" class="form-control" />
+            </div>
+          </div>
+          <div class="error-alert" *ngIf="expenseError()">{{ expenseError() }}</div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="expenseSubmitting()">
+              {{ expenseSubmitting() ? 'Adding...' : 'Add Expense' }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="showExpenseForm.set(false)">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div *ngIf="expenses().length === 0" class="empty-state">
+        <p>No expenses yet.</p>
+      </div>
+
+      <div class="expenses-table" *ngIf="expenses().length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let expense of expenses()">
+              <td>{{ expense.description }}</td>
+              <td>{{ expense.categoryName || 'Uncategorized' }}</td>
+              <td>${{ expense.amount.toFixed(2) }}</td>
+              <td>{{ expense.date | date: 'mediumDate' }}</td>
+              <td>
+                <button class="btn btn-small btn-danger" (click)="onDeleteExpense(expense.id)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="total-spent">Total: ${{ totalSpent().toFixed(2) }}</p>
+      </div>
+    </div>
+  </ng-container>
+</div>

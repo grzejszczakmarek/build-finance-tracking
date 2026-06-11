@@ -1,0 +1,87 @@
+<div class="register-container">
+  <div class="register-card">
+    <h1>Finance Tracker</h1>
+    <h2>Create Account</h2>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="register-form">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input
+          type="text"
+          id="name"
+          formControlName="name"
+          class="form-control"
+          [class.is-invalid]="submitted() && f['name'].errors"
+          placeholder="Enter your full name"
+        />
+        <div class="error-message" *ngIf="submitted() && f['name'].errors">
+          <p *ngIf="f['name'].errors['required']">Name is required</p>
+          <p *ngIf="f['name'].errors['minlength']">Name must be at least 2 characters</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          class="form-control"
+          [class.is-invalid]="submitted() && f['email'].errors"
+          placeholder="Enter your email"
+        />
+        <div class="error-message" *ngIf="submitted() && f['email'].errors">
+          <p *ngIf="f['email'].errors['required']">Email is required</p>
+          <p *ngIf="f['email'].errors['email']">Please enter a valid email</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          class="form-control"
+          [class.is-invalid]="submitted() && f['password'].errors"
+          placeholder="Enter your password"
+        />
+        <div class="error-message" *ngIf="submitted() && f['password'].errors">
+          <p *ngIf="f['password'].errors['required']">Password is required</p>
+          <p *ngIf="f['password'].errors['minlength']">Password must be at least 6 characters</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="passwordConfirm">Confirm Password</label>
+        <input
+          type="password"
+          id="passwordConfirm"
+          formControlName="passwordConfirm"
+          class="form-control"
+          [class.is-invalid]="submitted() && f['passwordConfirm'].errors"
+          placeholder="Confirm your password"
+        />
+        <div class="error-message" *ngIf="submitted() && f['passwordConfirm'].errors">
+          <p *ngIf="f['passwordConfirm'].errors['required']">Password confirmation is required</p>
+        </div>
+      </div>
+
+      <div class="error-message" *ngIf="submitted() && form.errors && form.errors['passwordMismatch']">
+        <p>Passwords do not match</p>
+      </div>
+
+      <div class="error-alert" *ngIf="error()">
+        {{ error() }}
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Creating Account...' : 'Register' }}
+      </button>
+    </form>
+
+    <p class="login-link">
+      Already have an account? <a routerLink="/auth/login">Login here</a>
+    </p>
+  </div>
+</div>

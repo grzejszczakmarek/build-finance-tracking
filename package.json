@@ -1,0 +1,30 @@
+{
+  "name": "build-finance-tracking",
+  "version": "1.0.0",
+  "description": "Finance Tracker - Multi-Architecture Backend Showcase",
+  "private": true,
+  "workspaces": [
+    "apps/backend",
+    "apps/frontend"
+  ],
+  "scripts": {
+    "backend:dev": "npm run start:dev --workspace=apps/backend",
+    "backend:build": "npm run build --workspace=apps/backend",
+    "backend:test": "npm run test --workspace=apps/backend",
+    "backend:seed": "npm run seed --workspace=apps/backend",
+    "frontend:dev": "npm run start --workspace=apps/frontend",
+    "frontend:build": "npm run build --workspace=apps/frontend",
+    "dev": "npm run backend:dev & npm run frontend:dev"
+  },
+  "keywords": [
+    "nestjs",
+    "angular",
+    "architecture",
+    "ddd",
+    "cqrs",
+    "layered",
+    "event-sourcing"
+  ],
+  "author": "",
+  "license": "MIT"
+}
