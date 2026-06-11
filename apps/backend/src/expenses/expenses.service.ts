@@ -2,8 +2,8 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ExpenseEntity } from './entities/expense.entity';
-import { ProjectEntity } from '../projects/entities/project.entity';
-import { CategoryEntity } from '../categories/entities/category.entity';
+import { ProjectsService } from '../projects/projects.service';
+import { CategoriesService } from '../categories/categories.service';
 import {
   CreateExpenseDto,
   UpdateExpenseDto,
@@ -17,33 +17,17 @@ export class ExpensesService {
   constructor(
     @InjectRepository(ExpenseEntity)
     private expenseRepository: Repository<ExpenseEntity>,
-    @InjectRepository(ProjectEntity)
-    private projectRepository: Repository<ProjectEntity>,
-    @InjectRepository(CategoryEntity)
-    private categoryRepository: Repository<CategoryEntity>,
+    private projectsService: ProjectsService,
+    private categoriesService: CategoriesService,
   ) {}
 
-  /**
-   * Create a new expense
-   */
   async createExpense(
     projectId: string,
     createExpenseDto: CreateExpenseDto,
     userId: string,
   ): Promise<ExpenseResponseDto> {
-    // Verify project exists and belongs to user
-    const project = await this.projectRepository.findOne({
-      where: { id: projectId, userId },
-    });
+    await this.projectsService.getProjectById(projectId, userId);
 
-    if (!project) {
-      throw new AppException(
-        ErrorCode.PROJECT_NOT_FOUND,
-        HttpStatus.NOT_FOUND,
-      );
-    }
-
-    // Validate expense amount
     if (createExpenseDto.amount <= 0) {
       throw new AppException(
         ErrorCode.EXPENSE_INVALID_DATE,
@@ -51,7 +35,6 @@ export class ExpensesService {
       );
     }
 
-    // Validate expense date
     const expenseDate = new Date(createExpenseDto.date);
     if (isNaN(expenseDate.getTime())) {
       throw new AppException(
@@ -60,12 +43,12 @@ export class ExpensesService {
       );
     }
 
-    // Validate category if provided
     const categoryId = createExpenseDto.categoryId || undefined;
     if (categoryId) {
-      const category = await this.categoryRepository.findOne({
-        where: { id: categoryId, projectId },
-      });
+      const category = await this.categoriesService.findCategoryInProject(
+        categoryId,
+        projectId,
+      );
       if (!category) {
         throw new AppException(
           ErrorCode.CATEGORY_NOT_FOUND,
@@ -96,24 +79,11 @@ export class ExpensesService {
     return this.mapEntityToDto(loadedExpense!);
   }
 
-  /**
-   * Get all expenses for a project
-   */
   async getProjectExpenses(
     projectId: string,
     userId: string,
   ): Promise<ExpenseResponseDto[]> {
-    // Verify project belongs to user
-    const project = await this.projectRepository.findOne({
-      where: { id: projectId, userId },
-    });
-
-    if (!project) {
-      throw new AppException(
-        ErrorCode.PROJECT_NOT_FOUND,
-        HttpStatus.NOT_FOUND,
-      );
-    }
+    await this.projectsService.getProjectById(projectId, userId);
 
     const expenses = await this.expenseRepository.find({
       where: { projectId },
@@ -124,9 +94,6 @@ export class ExpensesService {
     return expenses.map((expense) => this.mapEntityToDto(expense));
   }
 
-  /**
-   * Get expense by ID
-   */
   async getExpenseById(id: string, userId: string): Promise<ExpenseResponseDto> {
     const expense = await this.expenseRepository.findOne({
       where: { id },
@@ -143,9 +110,6 @@ export class ExpensesService {
     return this.mapEntityToDto(expense);
   }
 
-  /**
-   * Update expense
-   */
   async updateExpense(
     id: string,
     updateExpenseDto: UpdateExpenseDto,
@@ -163,7 +127,6 @@ export class ExpensesService {
       );
     }
 
-    // Validate amount if provided
     if (updateExpenseDto.amount !== undefined && updateExpenseDto.amount <= 0) {
       throw new AppException(
         ErrorCode.EXPENSE_INVALID_DATE,
@@ -171,7 +134,6 @@ export class ExpensesService {
       );
     }
 
-    // Validate date if provided
     if (updateExpenseDto.date) {
       const newDate = new Date(updateExpenseDto.date);
       if (isNaN(newDate.getTime())) {
@@ -182,7 +144,6 @@ export class ExpensesService {
       }
     }
 
-    // Validate status if provided
     if (
       updateExpenseDto.status &&
       !['recorded', 'verified', 'disputed'].includes(updateExpenseDto.status)
@@ -193,12 +154,12 @@ export class ExpensesService {
       );
     }
 
-    // Validate category if provided
     const updateCategoryId = updateExpenseDto.categoryId || undefined;
     if (updateCategoryId) {
-      const category = await this.categoryRepository.findOne({
-        where: { id: updateCategoryId, projectId: expense.projectId },
-      });
+      const category = await this.categoriesService.findCategoryInProject(
+        updateCategoryId,
+        expense.projectId,
+      );
       if (!category) {
         throw new AppException(
           ErrorCode.CATEGORY_NOT_FOUND,
@@ -212,9 +173,6 @@ export class ExpensesService {
     return this.mapEntityToDto(updatedExpense);
   }
 
-  /**
-   * Delete expense
-   */
   async deleteExpense(id: string, userId: string): Promise<void> {
     const expense = await this.expenseRepository.findOne({
       where: { id },
@@ -239,25 +197,13 @@ export class ExpensesService {
     }
   }
 
-  /**
-   * Get expenses by date range
-   */
   async getExpensesByDateRange(
     projectId: string,
     startDate: Date,
     endDate: Date,
     userId: string,
   ): Promise<ExpenseResponseDto[]> {
-    const project = await this.projectRepository.findOne({
-      where: { id: projectId, userId },
-    });
-
-    if (!project) {
-      throw new AppException(
-        ErrorCode.PROJECT_NOT_FOUND,
-        HttpStatus.NOT_FOUND,
-      );
-    }
+    await this.projectsService.getProjectById(projectId, userId);
 
     const expenses = await this.expenseRepository.find({
       where: { projectId },
@@ -273,20 +219,8 @@ export class ExpensesService {
       .map((expense) => this.mapEntityToDto(expense));
   }
 
-  /**
-   * Get total spent for a project
-   */
   async getProjectTotalSpent(projectId: string, userId: string): Promise<number> {
-    const project = await this.projectRepository.findOne({
-      where: { id: projectId, userId },
-    });
-
-    if (!project) {
-      throw new AppException(
-        ErrorCode.PROJECT_NOT_FOUND,
-        HttpStatus.NOT_FOUND,
-      );
-    }
+    await this.projectsService.getProjectById(projectId, userId);
 
     const expenses = await this.expenseRepository.find({
       where: { projectId },
@@ -295,9 +229,6 @@ export class ExpensesService {
     return expenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
   }
 
-  /**
-   * Map entity to DTO
-   */
   private mapEntityToDto(expense: ExpenseEntity): ExpenseResponseDto {
     return {
       id: expense.id,

@@ -1,7 +1,7 @@
 ﻿import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../../app.module';
 import * as bcrypt from 'bcryptjs';
-import { UserEntity } from '../../common/entities/user.entity';
+import { UserEntity } from '../../auth/entities/user.entity';
 import { ProjectEntity } from '../../projects/entities/project.entity';
 import { ExpenseEntity } from '../../expenses/entities/expense.entity';
 import { CategoryEntity } from '../../categories/entities/category.entity';

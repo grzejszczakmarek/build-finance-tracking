@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
-import { UserEntity } from '../common/entities/user.entity';
+import { UserEntity } from './entities/user.entity';
 import { LoginDto, RegisterDto } from './dtos/auth.dto';
 import { AuthResponseDto, TokenResponseDto } from './dtos/auth-response.dto';
 import { AppException } from '../common/exceptions/app.exception';

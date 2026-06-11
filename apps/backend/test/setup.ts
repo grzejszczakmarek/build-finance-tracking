@@ -4,10 +4,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { APP_GUARD, APP_INTERCEPTOR, APP_FILTER } from '@nestjs/core';
+// @ts-ignore
 import request from 'supertest';
 
 import { configuration } from '../src/config/configuration';
-import { UserEntity } from '../src/common/entities/user.entity';
 import { ProjectEntity } from '../src/projects/entities/project.entity';
 import { ExpenseEntity } from '../src/expenses/entities/expense.entity';
 import { CategoryEntity } from '../src/categories/entities/category.entity';
@@ -20,6 +20,7 @@ import { CategoriesModule } from '../src/categories/categories.module';
 import { JwtAuthGuard } from '../src/common/guards/jwt.guard';
 import { ResponseInterceptor } from '../src/common/interceptors/response.interceptor';
 import { AllExceptionsFilter } from '../src/common/exceptions/exception.filter';
+import {UserEntity} from "../src/auth/entities/user.entity";
 
 export interface AuthTokens {
   accessToken: string;

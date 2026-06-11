@@ -3,12 +3,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ExpensesController } from './expenses.controller';
 import { ExpensesService } from './expenses.service';
 import { ExpenseEntity } from './entities/expense.entity';
-import { ProjectEntity } from '../projects/entities/project.entity';
-import { CategoryEntity } from '../categories/entities/category.entity';
+import { ProjectsModule } from '../projects/projects.module';
+import { CategoriesModule } from '../categories/categories.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ExpenseEntity, ProjectEntity, CategoryEntity]),
+    TypeOrmModule.forFeature([ExpenseEntity]),
+    ProjectsModule,
+    CategoriesModule,
   ],
   controllers: [ExpensesController],
   providers: [ExpensesService],

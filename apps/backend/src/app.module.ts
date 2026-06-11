@@ -4,26 +4,17 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import { APP_GUARD, APP_INTERCEPTOR, APP_FILTER } from '@nestjs/core';
 
-// Configuration
 import { configuration } from './config/configuration';
 
-// Modules
 import { AuthModule } from './auth/auth.module';
 import { ProjectsModule } from './projects/projects.module';
 import { ExpensesModule } from './expenses/expenses.module';
 import { CategoriesModule } from './categories/categories.module';
+import { EventsModule } from './events/events.module';
 
-// Guards, Interceptors, Filters
 import { JwtAuthGuard } from './common/guards/jwt.guard';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { AllExceptionsFilter } from './common/exceptions/exception.filter';
-
-// Entities
-import { UserEntity } from './common/entities/user.entity';
-import { ProjectEntity } from './projects/entities/project.entity';
-import { ExpenseEntity } from './expenses/entities/expense.entity';
-import { EventEntity } from './common/entities/event.entity';
-import { CategoryEntity } from './categories/entities/category.entity';
 
 @Module({
   imports: [
@@ -38,13 +29,7 @@ import { CategoryEntity } from './categories/entities/category.entity';
         const dbConfig = configService.get('database');
         const typeOrmConfig: any = {
           type: 'postgres',
-          entities: [
-            UserEntity,
-            ProjectEntity,
-            ExpenseEntity,
-            EventEntity,
-            CategoryEntity,
-          ],
+          autoLoadEntities: true,
           synchronize: false,
           logging: configService.get('environment') === 'development',
         };
@@ -81,6 +66,7 @@ import { CategoryEntity } from './categories/entities/category.entity';
     ProjectsModule,
     ExpensesModule,
     CategoriesModule,
+    EventsModule,
   ],
   providers: [
     {

@@ -9,7 +9,7 @@
   JoinColumn,
   Index,
 } from 'typeorm';
-import { UserEntity } from '../../common/entities/user.entity';
+import { UserEntity } from '../../auth/entities/user.entity';
 import { ExpenseEntity } from '../../expenses/entities/expense.entity';
 import { CategoryEntity } from '../../categories/entities/category.entity';
 

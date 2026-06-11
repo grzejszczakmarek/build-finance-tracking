@@ -2,7 +2,7 @@ import { Injectable, HttpStatus } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CategoryEntity } from './entities/category.entity';
-import { ProjectEntity } from '../projects/entities/project.entity';
+import { ProjectsService } from '../projects/projects.service';
 import {
   CreateCategoryDto,
   UpdateCategoryDto,
@@ -16,31 +16,15 @@ export class CategoriesService {
   constructor(
     @InjectRepository(CategoryEntity)
     private categoryRepository: Repository<CategoryEntity>,
-    @InjectRepository(ProjectEntity)
-    private projectRepository: Repository<ProjectEntity>,
+    private projectsService: ProjectsService,
   ) {}
-
-  private async verifyProjectOwnership(
-    projectId: string,
-    userId: string,
-  ): Promise<void> {
-    const project = await this.projectRepository.findOne({
-      where: { id: projectId, userId },
-    });
-    if (!project) {
-      throw new AppException(
-        ErrorCode.PROJECT_NOT_FOUND,
-        HttpStatus.NOT_FOUND,
-      );
-    }
-  }
 
   async createCategory(
     projectId: string,
     createCategoryDto: CreateCategoryDto,
     userId: string,
   ): Promise<CategoryResponseDto> {
-    await this.verifyProjectOwnership(projectId, userId);
+    await this.projectsService.getProjectById(projectId, userId);
 
     const existing = await this.categoryRepository.findOne({
       where: { projectId, name: createCategoryDto.name },
@@ -66,7 +50,7 @@ export class CategoriesService {
     projectId: string,
     userId: string,
   ): Promise<CategoryResponseDto[]> {
-    await this.verifyProjectOwnership(projectId, userId);
+    await this.projectsService.getProjectById(projectId, userId);
 
     const categories = await this.categoryRepository.find({
       where: { projectId },
@@ -151,6 +135,17 @@ export class CategoriesService {
         { details: (error as any).message },
       );
     }
+  }
+
+  async findCategoryInProject(
+    categoryId: string,
+    projectId: string,
+  ): Promise<CategoryResponseDto | null> {
+    const category = await this.categoryRepository.findOne({
+      where: { id: categoryId, projectId },
+    });
+    if (!category) return null;
+    return this.mapEntityToDto(category);
   }
 
   private mapEntityToDto(category: CategoryEntity): CategoryResponseDto {
