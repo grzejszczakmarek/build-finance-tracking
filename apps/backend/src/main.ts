@@ -43,6 +43,10 @@ async function bootstrap() {
     .addTag('Auth', 'Authentication endpoints')
     .addTag('Projects', 'Project management endpoints')
     .addTag('Expenses', 'Expense tracking endpoints')
+    .addTag('Baseline - Expenses', 'Baseline layered architecture')
+    .addTag('Hexagonal - Expenses', 'Hexagonal Ports & Adapters architecture')
+    .addTag('CQRS - Expenses', 'Command Query Responsibility Segregation')
+    .addTag('Modular Monolith - Expenses', 'Modular Monolith with ProjectsFacade')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

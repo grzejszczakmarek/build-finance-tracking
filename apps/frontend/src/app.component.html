@@ -20,6 +20,18 @@
         </a>
       </div>
 
+      <div class="arch-selector" *ngIf="currentUser()">
+        <span class="arch-label">Arch:</span>
+        <div class="arch-options">
+          <button
+            *ngFor="let arch of architectureOptions"
+            class="arch-btn"
+            [class.active]="archService.architecture() === arch"
+            (click)="setArchitecture(arch)"
+          >{{ architectureLabels[arch] }}</button>
+        </div>
+      </div>
+
       <div class="navbar-user" *ngIf="currentUser()">
         <span class="user-name">{{ currentUser()?.fullName }}</span>
         <button (click)="logout()" class="logout-btn">Logout</button>

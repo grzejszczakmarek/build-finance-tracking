@@ -11,6 +11,10 @@ import { ProjectsModule } from './projects/projects.module';
 import { ExpensesModule } from './expenses/expenses.module';
 import { CategoriesModule } from './categories/categories.module';
 import { EventsModule } from './events/events.module';
+import { BaselineModule } from './architectures/baseline/baseline.module';
+import { HexagonalModule } from './architectures/hexagonal/adapters/hexagonal.module';
+import { CqrsArchModule } from './architectures/cqrs/cqrs.module';
+import { ModularMonolithModule } from './architectures/modular-monolith/adapters/modular.module';
 
 import { JwtAuthGuard } from './common/guards/jwt.guard';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
@@ -67,6 +71,10 @@ import { AllExceptionsFilter } from './common/exceptions/exception.filter';
     ExpensesModule,
     CategoriesModule,
     EventsModule,
+    BaselineModule,
+    HexagonalModule,
+    CqrsArchModule,
+    ModularMonolithModule,
   ],
   providers: [
     {
